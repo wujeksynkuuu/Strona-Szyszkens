@@ -87,7 +87,7 @@ document.addEventListener('click', (e) => {
 });
 
 // --- TYPEWRITER ---
-const words = ["Szyszkens", "Ryszkens", "", ""];
+const words = ["Szyszkens", "Ryszkens", "Szyszkens", "Ryszkens"];
 let wordIndex = 0, charIndex = 0, isDeleting = false;
 const typewriterElement = document.getElementById("typewriter");
 function typeEffect() {
