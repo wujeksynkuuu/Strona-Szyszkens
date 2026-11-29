@@ -12,11 +12,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-
-<video id="bgVideo" autoplay muted loop playsinline>
-  <source src="Video.mov" type="video/mov">
-  <source src="Video.mov" type="video/quicktime">
-</video>
     
     <div class="cursor-spotlight" id="cursorSpotlight"></div>
     <canvas id="particles"></canvas>
@@ -31,7 +26,9 @@
             <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1">
         </div>
     </div>
-
+    <video autoplay muted loop playsinline id="bgVideo">
+        <source src="Video.mov" type="video/mp4">
+    </video>
     <!-- NOW PLAYING WIDGET -->
     <div class="now-playing" id="nowPlayingWidget">
         <div class="np-compact">
@@ -93,7 +90,7 @@
             </div>
         </main>
     </div>
-
+                            
     <audio id="bgAudio" src="Muzyka.mp3" loop autoplay muted></audio>
     <script src="script.js"></script>
 </body>
