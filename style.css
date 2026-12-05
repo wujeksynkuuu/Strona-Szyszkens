@@ -192,7 +192,7 @@ a, button, input[type="range"] { cursor: pointer; }
 
 .discord-emoji {
     width: 45px; /* Dopasuj rozmiar, żeby pasował do tekstu (np. 16px lub 20px) */
-    height: 30px;
+    height: 36px;
     vertical-align: middle; /* Wyrównuje emotkę do tekstu */
     margin-bottom: 2px; /* Delikatnie podnosi emotkę do góry */
 }
