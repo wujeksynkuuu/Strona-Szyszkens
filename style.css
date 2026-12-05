@@ -189,3 +189,10 @@ a, button, input[type="range"] { cursor: pointer; }
     .terminal-progress-container { padding: 10px 15px; gap: 10px; }
     .terminal-progress-text { font-size: 0.75rem; min-width: 35px; }
 }
+
+.discord-emoji {
+    width: 16px; /* Dopasuj rozmiar, żeby pasował do tekstu (np. 16px lub 20px) */
+    height: 16px;
+    vertical-align: middle; /* Wyrównuje emotkę do tekstu */
+    margin-bottom: 2px; /* Delikatnie podnosi emotkę do góry */
+}
