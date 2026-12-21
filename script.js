@@ -92,6 +92,26 @@ typeEffect();
 
 
 
+// --- BIO POD KORONĄ ---
+const bioWrap = document.getElementById("bioWrap");
+const crownBtn = document.getElementById("crownBtn");
+const bio = document.getElementById("bio");
+if (bioWrap && crownBtn && bio) {
+    const isMouse = (e) => e.pointerType === "mouse";
+    const setBio = (open) => bioWrap.classList.toggle("open", open);
+    // Otwiera korona, zamyka dopiero zjechanie z korony i tekstu
+    crownBtn.addEventListener("pointerenter", (e) => { if (isMouse(e)) setBio(true); });
+    bioWrap.addEventListener("pointerleave", (e) => { if (isMouse(e)) setBio(false); });
+    crownBtn.addEventListener("focus", () => { if (crownBtn.matches(":focus-visible")) setBio(true); });
+    crownBtn.addEventListener("blur", () => setBio(false));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setBio(false); });
+    // Telefon: dotknięcie korony otwiera i zamyka, dotknięcie obok zamyka
+    document.addEventListener("click", (e) => {
+        if (crownBtn.contains(e.target)) { setBio(isMouse(e) || !bioWrap.classList.contains("open")); }
+        else if (!bio.contains(e.target)) setBio(false);
+    });
+}
+
 // --- LANYARD ---
 const DISCORD_ID = "1014641968938225756";
 async function fetchDiscordStatus() {
@@ -145,7 +165,7 @@ if (window.innerWidth > 768) {
     });
 }
 
-// --- CZĄSTECZKI (Działają wszędzie, ale mniej na mobile) ---
+// --- GWIAZDKI W TLE (Działają wszędzie, ale mniej na mobile) ---
 const canvas = document.getElementById('particles'); const ctx = canvas.getContext('2d');
 let particles = []; let pMouse = { x: -1000, y: -1000 };
 function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
@@ -159,7 +179,15 @@ class Particle {
         const dx = this.x - pMouse.x; const dy = this.y - pMouse.y; const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < 150) { this.opacity = this.baseOpacity + (1 - dist / 150) * 0.6; } else { this.opacity += (this.baseOpacity - this.opacity) * 0.05; }
     }
-    draw() { ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
+    draw() {
+        // Mała czteroramienna gwiazdka
+        const r = this.size * 2.4, x = this.x, y = this.y;
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, this.opacity * 1.3)})`;
+        ctx.beginPath(); ctx.moveTo(x, y - r);
+        ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+        ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r);
+        ctx.fill();
+    }
 }
 if (canvas) {
     const particleCount = window.innerWidth <= 768 ? 30 : 90;

@@ -68,7 +68,7 @@ a, button, input[type="range"] { cursor: pointer; }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* EMBLEMAT (emotki bez dymków) */
-.emblem { display: flex; justify-content: center; align-items: center; margin-bottom: 32px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.35)); transition: filter 0.4s ease; }
+.emblem { display: flex; justify-content: center; align-items: center; filter: drop-shadow(0 0 10px rgba(255,255,255,0.35)); transition: filter 0.4s ease; }
 .emblem::before, .emblem::after { content: ''; flex: 1; max-width: 90px; height: 1px; background: linear-gradient(to right, transparent, rgba(255,255,255,0.45)); }
 .emblem::after { transform: scaleX(-1); }
 .emblem img { object-fit: contain; transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -78,6 +78,15 @@ a, button, input[type="range"] { cursor: pointer; }
 .emblem:hover .emblem-left { transform: translateX(-8px) rotate(-6deg); }
 .emblem:hover .emblem-right { transform: translateX(8px) rotate(6deg); }
 @keyframes emblemFloat { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-5px); } }
+
+/* BIO POD KORONĄ */
+.bio-wrap { margin-bottom: 32px; }
+.crown-btn { background: none; border: none; display: flex; border-radius: 50%; }
+.crown-btn:focus-visible { outline: 2px solid #fff; outline-offset: -8px; }
+.bio { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, visibility 0.45s; }
+.bio-wrap.open .bio { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease 0.15s, visibility 0s; }
+.bio-inner { overflow: hidden; min-height: 0; color: var(--text-secondary); font-size: 1.1rem; line-height: 1.5; font-family: 'JetBrains Mono', monospace; overflow-wrap: anywhere; }
+.bio-inner p:first-child { padding-top: 14px; }
 
 .action-buttons { display: flex; justify-content: center; gap: 15px; margin-bottom: 35px; }
 .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 36px; border-radius: 14px; font-weight: 700; font-size: 1rem; transition: transform 0.15s ease, box-shadow 0.3s ease, background 0.3s ease; border: 1px solid transparent; text-decoration: none; will-change: transform; }
@@ -147,16 +156,17 @@ a, button, input[type="range"] { cursor: pointer; }
 /* iPhone nie pozwala stronom zmieniać głośności, zostaje samo wyciszanie */
 .player.no-volume .volume-bars, .player.no-volume .volume-value { display: none; }
 
-/* Mniej miejsca: zwinięty, rozwija się po najechaniu lub dotknięciu */
+/* Zwinięty, rozwija się po najechaniu, dotknięciu lub z klawiatury */
+.player:not(.active):not(:has(:focus-visible, input:active)) .player-more { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+@media (hover: hover) {
+    .player:hover .player-more { grid-template-rows: 1fr !important; opacity: 1 !important; visibility: visible !important; }
+}
+/* Mniejszy panel na mniejszych ekranach */
 @media (max-width: 1320px) {
     .player { width: 270px; padding: 10px 12px; }
     .player-disc { width: 48px; height: 48px; }
     .player-disc img { width: 22px; height: 22px; }
     .player-subtitle { display: none; }
-    .player:not(.active) .player-more { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
-}
-@media (max-width: 1320px) and (hover: hover) {
-    .player:hover .player-more, .player:focus-within .player-more { grid-template-rows: 1fr !important; opacity: 1 !important; visibility: visible !important; }
 }
 @media (prefers-reduced-motion: reduce) { .player-disc, .player.playing .equalizer i, .emblem-center { animation: none; } }
 
@@ -170,7 +180,8 @@ a, button, input[type="range"] { cursor: pointer; }
     .title { font-size: 3rem; }
     .subtitle { font-size: 0.95rem; margin-bottom: 25px; }
     
-    .emblem { margin-bottom: 25px; }
+    .bio-wrap { margin-bottom: 25px; }
+    .bio-inner { font-size: 0.95rem; }
     .emblem-side { width: 66px; height: 62px; margin: -7px 0; }
     .emblem-center { width: 60px; height: 60px; margin: -6px 0; }
     

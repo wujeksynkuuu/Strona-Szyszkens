@@ -72,10 +72,20 @@
                 <span id="typewriter"></span><span class="cursor">_</span>
             </p>
 
-            <div class="emblem" aria-hidden="true">
-                <img src="https://cdn.discordapp.com/emojis/1454187387356708894.webp?size=300" alt="" class="emblem-side emblem-left">
-                <img src="https://cdn.discordapp.com/emojis/1467105041155489864.webp?size=160" alt="" class="emblem-center">
-                <img src="https://cdn.discordapp.com/emojis/1454187389902782576.webp?size=160" alt="" class="emblem-side emblem-right">
+            <div class="bio-wrap" id="bioWrap">
+                <div class="emblem">
+                    <img src="https://cdn.discordapp.com/emojis/1454187387356708894.webp?size=300" alt="" class="emblem-side emblem-left">
+                    <button class="crown-btn" id="crownBtn" type="button" aria-label="Pokaż bio" aria-describedby="bio">
+                        <img src="https://cdn.discordapp.com/emojis/1467105041155489864.webp?size=160" alt="" class="emblem-center">
+                    </button>
+                    <img src="https://cdn.discordapp.com/emojis/1454187389902782576.webp?size=160" alt="" class="emblem-side emblem-right">
+                </div>
+                <!-- BIO: rozsuwa się po najechaniu na koronę. Każda linijka to osobne <p>...</p> -->
+                <div class="bio" id="bio">
+                    <div class="bio-inner">
+                        <p>...</p>
+                    </div>
+                </div>
             </div>
 
             <div class="action-buttons">
