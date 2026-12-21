@@ -1,90 +1,78 @@
-// --- AUDIO ---
+// --- ODTWARZACZ ---
 const bgAudio = document.getElementById("bgAudio");
-const muteIcon = document.getElementById("muteIcon");
-const volumeSlider = document.getElementById("volumeSlider");
-const vinylProgress = document.getElementById("vinylProgress");
+const player = document.getElementById("player");
+if (bgAudio && player) {
+    const byId = (id) => document.getElementById(id);
+    const playBtn = byId("playBtn"), playIcon = byId("playIcon"), playerState = byId("playerState");
+    const muteBtn = byId("muteBtn"), muteIcon = byId("muteIcon");
+    const volumeSlider = byId("volumeSlider"), volumeBars = byId("volumeBars"), volumeValue = byId("volumeValue");
+    const seekSlider = byId("seekSlider"), timeNow = byId("timeNow"), timeTotal = byId("timeTotal");
+    let isSeeking = false;
 
-function forcePlayAudio() {
-    if (!bgAudio) return;
-    bgAudio.muted = false;
-    bgAudio.volume = 1;
-    const playPromise = bgAudio.play();
-    if (playPromise !== undefined) {
-        playPromise.then(() => {
-            if (muteIcon) muteIcon.className = "fa-solid fa-volume-high";
-            if (volumeSlider) {
-                volumeSlider.value = 1;
-                volumeSlider.style.setProperty('--val', '100%');
-            }
-        }).catch(() => {
-            if (muteIcon) muteIcon.className = "fa-solid fa-volume-xmark";
-        });
+    const formatTime = (s) => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00";
+    const play = () => bgAudio.play().catch(() => {});
+
+    function showPlayState() {
+        const playing = !bgAudio.paused;
+        player.classList.toggle("playing", playing);
+        playIcon.className = playing ? "fa-solid fa-pause" : "fa-solid fa-play";
+        playBtn.setAttribute("aria-label", playing ? "Pauza" : "Odtwórz");
+        playerState.textContent = playing ? "Aktualnie grane" : "Pauza";
     }
-}
-forcePlayAudio();
-['click', 'touchstart', 'keydown', 'mousemove', 'scroll', 'wheel'].forEach(evt => {
-    window.addEventListener(evt, () => { if (bgAudio && bgAudio.paused) forcePlayAudio(); });
-});
-
-if (volumeSlider) {
-    volumeSlider.style.setProperty('--val', (volumeSlider.value * 100) + '%');
-    volumeSlider.addEventListener("input", (e) => {
-        const val = e.target.value;
-        if (bgAudio) bgAudio.volume = val;
-        volumeSlider.style.setProperty('--val', (val * 100) + '%');
-        if (val == 0) {
-            if (bgAudio) bgAudio.muted = true;
-            if (muteIcon) muteIcon.className = "fa-solid fa-volume-xmark";
-        } else {
-            if (bgAudio) bgAudio.muted = false;
-            if (bgAudio) bgAudio.play().catch(()=>{});
-            if (muteIcon) muteIcon.className = "fa-solid fa-volume-high";
-        }
-    });
-}
-
-function toggleMute() {
-    if (!bgAudio) return;
-    if (bgAudio.muted || bgAudio.volume === 0) {
-        bgAudio.muted = false; bgAudio.volume = 1;
-        if (volumeSlider) { volumeSlider.value = 1; volumeSlider.style.setProperty('--val', '100%'); }
-        if (muteIcon) muteIcon.className = "fa-solid fa-volume-high";
-        bgAudio.play().catch(()=>{});
-    } else {
-        bgAudio.muted = true;
-        if (volumeSlider) { volumeSlider.value = 0; volumeSlider.style.setProperty('--val', '0%'); }
-        if (muteIcon) muteIcon.className = "fa-solid fa-volume-xmark";
+    function showVolume() {
+        const volume = bgAudio.muted ? 0 : bgAudio.volume;
+        const percent = Math.round(volume * 100) + "%";
+        volumeSlider.value = volume;
+        volumeSlider.setAttribute("aria-valuetext", percent);
+        volumeBars.style.setProperty("--val", percent);
+        volumeValue.textContent = percent;
+        muteIcon.className = "fa-solid " + (volume === 0 ? "fa-volume-xmark" : volume < 0.5 ? "fa-volume-low" : "fa-volume-high");
+        muteBtn.setAttribute("aria-label", volume === 0 ? "Włącz dźwięk" : "Wycisz");
     }
-}
-const muteBtn = document.getElementById("muteBtn");
-if (muteBtn) muteBtn.addEventListener("click", toggleMute);
-
-if (bgAudio && vinylProgress) {
-    bgAudio.addEventListener('timeupdate', () => {
-        if (bgAudio.duration) {
-            const percent = (bgAudio.currentTime / bgAudio.duration) * 100;
-            vinylProgress.style.setProperty('--progress', percent + "%");
-        }
-    });
-}
-
-// --- NOW PLAYING WIDGET (Klik na mobile) ---
-const nowPlayingWidget = document.getElementById("nowPlayingWidget");
-if (nowPlayingWidget) {
-    nowPlayingWidget.addEventListener('click', (e) => {
-        // Na mobile (bez hovera) rozwijamy po kliknięciu
-        if (window.innerWidth <= 768) {
-            nowPlayingWidget.classList.toggle('active');
-            e.stopPropagation(); // Zapobiega natychmiastowemu zamknięciu
-        }
-    });
-}
-// Zamykanie po kliknięciu obok
-document.addEventListener('click', (e) => {
-    if (window.innerWidth <= 768 && nowPlayingWidget && nowPlayingWidget.classList.contains('active') && !nowPlayingWidget.contains(e.target)) {
-        nowPlayingWidget.classList.remove('active');
+    function showTime(time) {
+        const ratio = bgAudio.duration ? time / bgAudio.duration : 0;
+        seekSlider.value = ratio * 1000;
+        seekSlider.style.setProperty("--val", ratio * 100 + "%");
+        seekSlider.setAttribute("aria-valuetext", formatTime(time));
+        timeNow.textContent = formatTime(time);
+        timeTotal.textContent = formatTime(bgAudio.duration);
     }
-});
+
+    ["play", "pause"].forEach(evt => bgAudio.addEventListener(evt, showPlayState));
+    bgAudio.addEventListener("volumechange", showVolume);
+    ["timeupdate", "loadedmetadata"].forEach(evt => bgAudio.addEventListener(evt, () => { if (!isSeeking) showTime(bgAudio.currentTime); }));
+
+    playBtn.addEventListener("click", () => { if (bgAudio.paused) play(); else bgAudio.pause(); });
+    muteBtn.addEventListener("click", () => {
+        if (bgAudio.muted || bgAudio.volume === 0) {
+            bgAudio.muted = false;
+            if (bgAudio.volume === 0) bgAudio.volume = 1;
+        } else bgAudio.muted = true;
+    });
+    volumeSlider.addEventListener("input", () => { bgAudio.volume = Number(volumeSlider.value); bgAudio.muted = false; });
+    seekSlider.addEventListener("input", () => { isSeeking = true; showTime(seekSlider.value / 1000 * (bgAudio.duration || 0)); });
+    seekSlider.addEventListener("change", () => { if (bgAudio.duration) bgAudio.currentTime = seekSlider.value / 1000 * bgAudio.duration; isSeeking = false; });
+
+    // Na ekranach dotykowych odtwarzacz rozwija się po dotknięciu
+    document.addEventListener("click", (e) => {
+        if (!player.contains(e.target)) player.classList.remove("active");
+        else if (window.matchMedia("(hover: none)").matches && !e.target.closest("button, input")) player.classList.toggle("active");
+    });
+
+    const volumeTest = new Audio();
+    volumeTest.volume = 0.5;
+    if (volumeTest.volume !== 0.5) player.classList.add("no-volume");
+
+    // Przeglądarki często blokują dźwięk do pierwszego kliknięcia, wtedy muzyka rusza po nim.
+    // Gdy już raz zagra, przycisk pauzy działa normalnie.
+    const startEvents = ["click", "touchend", "keydown"];
+    const startOnGesture = (e) => { if (bgAudio.paused && !player.contains(e.target)) play(); };
+    startEvents.forEach(evt => window.addEventListener(evt, startOnGesture));
+    bgAudio.addEventListener("playing", () => startEvents.forEach(evt => window.removeEventListener(evt, startOnGesture)), { once: true });
+
+    showPlayState(); showVolume(); showTime(0);
+    play();
+}
 
 // --- TYPEWRITER ---
 const words = ["Szyszkens", "Ryszkens", "Szyszkens", "Ryszkens"];

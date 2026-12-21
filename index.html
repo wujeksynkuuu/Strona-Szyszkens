@@ -17,40 +17,46 @@
     <canvas id="particles"></canvas>
 
 
-    <!-- AUDIO KONTROLKI -->
-    <div class="audio-control-wrapper" id="audioWrapper">
-        <button class="mute-btn" id="muteBtn" title="Wycisz/Odcisz">
-            <i class="fa-solid fa-volume-high" id="muteIcon"></i>
-        </button>
-        <div class="volume-container">
-            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1">
-        </div>
-    </div>
     <video autoplay muted loop playsinline id="bgVideo">
         <source src="Video.mov" type="video/mp4">
     </video>
-    <!-- NOW PLAYING WIDGET -->
-    <div class="now-playing" id="nowPlayingWidget">
-        <div class="np-compact">
-            <div class="equalizer">
-                <span></span><span></span><span></span><span></span><span></span>
+    <!-- ODTWARZACZ -->
+    <section class="player" id="player" aria-label="Odtwarzacz muzyki">
+        <div class="player-top">
+            <div class="player-disc" aria-hidden="true">
+                <img src="moj-awatar.jpg" alt="">
             </div>
-            <span class="np-compact-text">NOW PLAYING</span>
+            <div class="player-info">
+                <span class="player-label">
+                    <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    <span id="playerState">Pauza</span>
+                </span>
+                <span class="player-title">????</span>
+                <span class="player-subtitle">Spotify</span>
+            </div>
+            <button class="player-play" id="playBtn" type="button" aria-label="Odtwórz">
+                <i class="fa-solid fa-play" id="playIcon"></i>
+            </button>
         </div>
-        <div class="np-expanded">
-            <div class="np-vinyl-wrapper">
-                <div class="np-vinyl-progress" id="vinylProgress"></div>
-                <div class="np-vinyl">
-                    <i class="fa-solid fa-compact-disc"></i>
+        <div class="player-more">
+            <div class="player-more-inner">
+                <div class="player-seek">
+                    <span id="timeNow">0:00</span>
+                    <input type="range" id="seekSlider" min="0" max="1000" step="1" value="0" aria-label="Przewijanie utworu">
+                    <span id="timeTotal">0:00</span>
+                </div>
+                <div class="player-volume">
+                    <button class="player-mute" id="muteBtn" type="button" aria-label="Wycisz">
+                        <i class="fa-solid fa-volume-high" id="muteIcon"></i>
+                    </button>
+                    <div class="volume-bars" id="volumeBars">
+                        <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" aria-label="Głośność">
+                    </div>
+                    <span class="volume-value" id="volumeValue">100%</span>
                 </div>
             </div>
-            <div class="np-info">
-                <span class="np-label">Aktualnie grane</span>
-                <span class="np-title">????</span>
-                <span class="np-subtitle">Spotify</span>
-            </div>
         </div>
-    </div>
+    </section>
 
     <!-- GŁÓWNA KARTA -->
     <div class="main-layout">
@@ -66,12 +72,12 @@
                 <span id="typewriter"></span><span class="cursor">_</span>
             </p>
 
-            <div class="skills-tags">
-                <span class="tag"><img src="https://cdn.discordapp.com/emojis/1454187387356708894.webp?size=300" alt="emotka" class="discord-emoji"> </span>
-                <span class="tag"><img src="https://cdn.discordapp.com/emojis/1467105041155489864.webp?size=160" alt="emotka" class="discord-emoji"> </span>
-                <span class="tag"><img src="https://cdn.discordapp.com/emojis/1454187389902782576.webp?size=160" alt="emotka" class="discord-emoji"> </span>
+            <div class="emblem" aria-hidden="true">
+                <img src="https://cdn.discordapp.com/emojis/1454187387356708894.webp?size=300" alt="" class="emblem-side emblem-left">
+                <img src="https://cdn.discordapp.com/emojis/1467105041155489864.webp?size=160" alt="" class="emblem-center">
+                <img src="https://cdn.discordapp.com/emojis/1454187389902782576.webp?size=160" alt="" class="emblem-side emblem-right">
             </div>
-          
+
             <div class="action-buttons">
                 <a href="https://discord.com/users/1014641968938225756" target="_blank" class="btn btn-secondary magnetic">
                     <i class="fa-solid fa-user-plus"></i> Discord 
@@ -86,7 +92,7 @@
         </main>
     </div>
                             
-    <audio id="bgAudio" src="Muzyka.mp3" loop autoplay muted></audio>
+    <audio id="bgAudio" src="Muzyka.mp3" loop preload="auto"></audio>
     <script src="script.js"></script>
 </body>
 </html>
