@@ -97,11 +97,6 @@ a, button, input[type="range"] { cursor: pointer; }
 .social-icons a { color: var(--text-secondary); font-size: 1.5rem; text-decoration: none; transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); display: inline-flex; align-items: center; justify-content: center; }
 .social-icons a:hover { color: #ffffff; transform: translateY(-5px) scale(1.15); filter: drop-shadow(0 0 12px rgba(255,255,255,0.8)); }
 
-/* Chmurki po bokach ikon */
-.cloud { width: 40px; height: 40px; margin: -8px 0; pointer-events: none; filter: drop-shadow(0 0 6px rgba(255,255,255,0.25)); animation: cloudDrift 5s ease-in-out infinite; }
-.cloud-right { animation-delay: -2.5s; }
-@keyframes cloudDrift { 0%, 100% { transform: translate(-3px, 1px); } 50% { transform: translate(3px, -2px); } }
-
 /* ODTWARZACZ */
 .player {
     position: fixed; bottom: 25px; right: 25px; z-index: 100; width: 310px; padding: 16px;
@@ -175,7 +170,7 @@ a, button, input[type="range"] { cursor: pointer; }
     .player-disc img { width: 22px; height: 22px; }
     .player-subtitle { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .player-disc, .player.playing .equalizer i, .emblem-center, .cloud { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .player-disc, .player.playing .equalizer i, .emblem-center { animation: none; } }
 
 /* ========================================= */
 /* 📱 PEŁNA RESPONSYWNOŚĆ (MOBILE)           */
