@@ -121,6 +121,8 @@ a, button, input[type="range"] { cursor: pointer; }
 .player-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .player-label { display: flex; align-items: center; gap: 7px; font-size: 0.7rem; color: #a1a1aa; white-space: nowrap; }
 .player-title { font-size: 1.1rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-title:has(img) { overflow: visible; }
+.player-title img { display: block; width: auto; height: 30px; margin: 2px 0; filter: drop-shadow(0 0 5px rgba(255,255,255,0.45)); }
 .player-subtitle { font-size: 0.75rem; color: #8b8b94; }
 .equalizer { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
 .equalizer i { width: 2px; height: 100%; background: #fff; border-radius: 1px; transform-origin: bottom; transform: scaleY(0.25); }
