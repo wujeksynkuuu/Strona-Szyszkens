@@ -180,12 +180,16 @@ class Particle {
         if (dist < 150) { this.opacity = this.baseOpacity + (1 - dist / 150) * 0.6; } else { this.opacity += (this.baseOpacity - this.opacity) * 0.05; }
     }
     draw() {
-        // Mała czteroramienna gwiazdka
-        const r = this.size * 2.4, x = this.x, y = this.y;
+        // Ośmioramienna gwiazdka: długi pion, krótszy poziom, małe ukosy
+        const r = 6 + this.size * 5, waist = r * 0.07;
         ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, this.opacity * 1.3)})`;
-        ctx.beginPath(); ctx.moveTo(x, y - r);
-        ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
-        ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r);
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) {
+            const length = i % 2 ? waist : i % 8 === 0 ? r : i % 4 === 0 ? r * 0.75 : r * 0.4;
+            const angle = i * Math.PI / 8;
+            ctx.lineTo(this.x + Math.sin(angle) * length, this.y - Math.cos(angle) * length);
+        }
+        ctx.closePath();
         ctx.fill();
     }
 }
