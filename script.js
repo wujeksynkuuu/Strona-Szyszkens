@@ -200,6 +200,165 @@ if (canvas) {
     (function animateParticles() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animateParticles); })();
 }
 
+// --- KOŃ BIEGNĄCY PO KRAWĘDZI KARTY ---
+// Rysuje konia zwróconego w prawo. Ziemia jest na y = 0, wysokość ok. 95 jednostek, phase 0-1 to jeden krok galopu.
+function drawHorse(c, phase) {
+    const TAU = Math.PI * 2, wave = (shift) => Math.sin((phase + shift) * TAU);
+    const limb = (x1, y1, w1, x2, y2, w2) => {
+        const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a), ny = Math.cos(a);
+        c.beginPath();
+        c.moveTo(x1 + nx * w1, y1 + ny * w1); c.lineTo(x2 + nx * w2, y2 + ny * w2);
+        c.arc(x2, y2, w2, a + Math.PI / 2, a - Math.PI / 2, true);
+        c.lineTo(x1 - nx * w1, y1 - ny * w1); c.arc(x1, y1, w1, a - Math.PI / 2, a - Math.PI * 1.5, true);
+        c.fill();
+    };
+    // Noga: kopyto odpycha się od ziemi, potem wraca górą do przodu
+    const leg = (hipX, hipY, shift, bend, thick) => {
+        const t = (((phase + shift) % 1) + 1) % 1, stance = 0.32;
+        let fx, fy = 0;
+        if (t < stance) fx = 27 - 56 * (t / stance);
+        else { const s = (t - stance) / (1 - stance); fx = -29 + 56 * (s * s * (3 - 2 * s)); fy = -Math.sin(s * Math.PI) * 21; }
+        const l1 = 23, l2 = 25;
+        let dx = fx, dy = fy - hipY;
+        const reach = Math.hypot(dx, dy), d = Math.min(reach, l1 + l2 - 0.5);
+        dx *= d / reach; dy *= d / reach;
+        const a = Math.atan2(dy, dx) + bend * Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d));
+        const kx = hipX + Math.cos(a) * l1, ky = hipY + Math.sin(a) * l1, ex = hipX + dx, ey = hipY + dy;
+        limb(hipX, hipY, thick, kx, ky, 3.2); limb(kx, ky, 3, ex, ey, 1.9);
+        const h = Math.atan2(ey - ky, ex - kx) - 0.75;
+        limb(ex, ey, 2, ex + Math.cos(h) * 5, ey + Math.sin(h) * 5, 2.7);
+    };
+    c.save();
+    c.translate(0, -4 + wave(0.1) * 3);
+    c.rotate(wave(0.35) * 0.05);
+
+    c.fillStyle = '#a9a9b2'; // dalsze nogi
+    leg(-23, -47, 0.12, 1, 8.5); leg(19, -45, 0.62, -1, 6.5);
+
+    // Ogon
+    c.fillStyle = '#d6d6dd';
+    const t1 = wave(0) * 5, t2 = wave(-0.2) * 8;
+    c.beginPath(); c.moveTo(-31, -60);
+    c.bezierCurveTo(-44, -70 + t1, -56, -58 + t1, -78, -56 + t2);
+    c.bezierCurveTo(-66, -51 + t2, -62, -48 + t1, -70, -42 + t2);
+    c.bezierCurveTo(-54, -42 + t1, -44, -46, -32, -52); c.fill();
+
+    // Tułów, szyja i głowa
+    const nod = wave(0.55) * 2.5;
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.moveTo(-33, -55);
+    c.bezierCurveTo(-32, -66, -18, -67, -8, -62);
+    c.bezierCurveTo(0, -59, 6, -61, 13, -65);
+    c.bezierCurveTo(22, -72, 30, -84 + nod, 41, -89 + nod);
+    c.lineTo(42, -96 + nod); c.lineTo(46, -89 + nod);
+    c.bezierCurveTo(52, -86 + nod, 57, -78 + nod, 64, -73 + nod);
+    c.bezierCurveTo(67, -70 + nod, 64, -65 + nod, 60, -66 + nod);
+    c.bezierCurveTo(55, -68 + nod, 51, -71 + nod, 46, -72 + nod);
+    c.bezierCurveTo(40, -68 + nod, 35, -58, 30, -48);
+    c.bezierCurveTo(27, -38, 18, -35, 9, -36);
+    c.bezierCurveTo(-2, -37, -9, -42, -17, -40);
+    c.bezierCurveTo(-28, -38, -34, -45, -33, -55); c.fill();
+
+    leg(-22, -48, 0, 1, 9.5); leg(20, -46, 0.5, -1, 7); // bliższe nogi
+
+    // Grzywa
+    c.fillStyle = '#d6d6dd';
+    for (let i = 0; i < 5; i++) {
+        const k = i / 4, x = 42 - k * 26, y = -91 + nod * (1 - k) + k * 25, w = wave(-k * 0.35) * 3;
+        c.beginPath(); c.moveTo(x + 2, y);
+        c.quadraticCurveTo(x - 9, y - 6 + w, x - 21, y + 1 + w * 1.6);
+        c.quadraticCurveTo(x - 10, y + 3 + w, x - 4, y + 8); c.fill();
+    }
+    c.fillStyle = '#2a2a2e'; c.beginPath(); c.arc(50, -81 + nod, 1.3, 0, TAU); c.fill(); // oko
+    c.restore();
+}
+
+const horseTrack = document.getElementById('horseTrack');
+if (horseTrack && contentCard && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const hctx = horseTrack.getContext('2d');
+    let w = 0, h = 0, radius = 0, scale = 0, perimeter = 1;
+    let marginX = 0, marginY = 0, liftX = 0, liftY = 0;
+    let distance = 0, phase = 0, last = 0, smokeDebt = 0, smoke = [];
+
+    // Miękki obłoczek dymu, narysowany raz i potem tylko powielany
+    const puff = document.createElement('canvas'); puff.width = puff.height = 64;
+    const pctx = puff.getContext('2d'), soft = pctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    soft.addColorStop(0, 'rgba(255,255,255,0.75)'); soft.addColorStop(0.45, 'rgba(255,255,255,0.28)'); soft.addColorStop(1, 'rgba(255,255,255,0)');
+    pctx.fillStyle = soft; pctx.fillRect(0, 0, 64, 64);
+
+    function measure() {
+        w = contentCard.offsetWidth; h = contentCard.offsetHeight;
+        radius = parseFloat(getComputedStyle(contentCard).borderTopLeftRadius) || 0;
+        perimeter = 2 * (w + h) - 8 * radius + 2 * Math.PI * radius;
+        scale = window.innerWidth <= 768 ? 0.42 : 0.62;
+        const box = contentCard.parentElement.getBoundingClientRect();
+        const roomX = Math.max(0, (window.innerWidth - w) / 2), roomY = Math.max(0, box.top + contentCard.offsetTop);
+        // Warstwa nie może wystawać poza ekran, bo na telefonie pojawiłoby się przewijanie
+        marginX = Math.floor(Math.min(90, roomX)); marginY = Math.floor(Math.min(90, roomY));
+        // Koń biegnie po krawędzi, a gdy obok karty brakuje miejsca, zsuwa się trochę do środka
+        liftX = Math.max(3, 97 * scale - roomX); liftY = Math.max(3, 97 * scale - roomY);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2), cw = w + marginX * 2, ch = h + marginY * 2;
+        horseTrack.width = Math.round(cw * dpr); horseTrack.height = Math.round(ch * dpr);
+        horseTrack.style.width = cw + 'px'; horseTrack.style.height = ch + 'px';
+        horseTrack.style.left = contentCard.offsetLeft - marginX + 'px'; horseTrack.style.top = contentCard.offsetTop - marginY + 'px';
+        hctx.setTransform(dpr, 0, 0, dpr, marginX * dpr, marginY * dpr);
+    }
+    // Punkt na obwodzie karty, zgodnie z ruchem wskazówek zegara od lewego górnego rogu
+    function pointAt(d) {
+        d = ((d % perimeter) + perimeter) % perimeter;
+        const arc = Math.PI * radius / 2, sides = [w - 2 * radius, h - 2 * radius, w - 2 * radius, h - 2 * radius];
+        const starts = [[radius, 0], [w, radius], [w - radius, h], [0, h - radius]];
+        const centers = [[w - radius, radius], [w - radius, h - radius], [radius, h - radius], [radius, radius]];
+        for (let i = 0; i < 4; i++) {
+            const a = i * Math.PI / 2;
+            if (d <= sides[i]) return [starts[i][0] + Math.cos(a) * d, starts[i][1] + Math.sin(a) * d];
+            d -= sides[i];
+            if (d <= arc) { const b = a - Math.PI / 2 + d / radius; return [centers[i][0] + Math.cos(b) * radius, centers[i][1] + Math.sin(b) * radius]; }
+            d -= arc;
+        }
+        return [radius, 0];
+    }
+    function runHorse(now) {
+        const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
+        const speed = 290 * scale;
+        distance = (distance + speed * dt) % perimeter; phase = (phase + dt * 1.9) % 1;
+        const back = pointAt(distance - 24 * scale), front = pointAt(distance + 24 * scale);
+        const angle = Math.atan2(front[1] - back[1], front[0] - back[0]);
+        const sin = Math.sin(angle), cos = Math.cos(angle);
+        const lift = liftY * cos * cos + liftX * sin * sin;
+        const x = (back[0] + front[0]) / 2 - sin * lift, y = (back[1] + front[1]) / 2 + cos * lift;
+
+        smokeDebt += dt * 55;
+        while (smokeDebt > 1) {
+            smokeDebt--;
+            const along = (-18 - Math.random() * 40) * scale, up = (4 + Math.random() * 38) * scale;
+            smoke.push({
+                x: x + cos * along + sin * up, y: y + sin * along - cos * up,
+                vx: cos * speed * 0.18 + sin * 9 + (Math.random() - 0.5) * 14, vy: sin * speed * 0.18 - cos * 9 + (Math.random() - 0.5) * 14,
+                size: (14 + Math.random() * 14) * scale, age: 0, life: 1.8 + Math.random() * 1.6
+            });
+        }
+        hctx.clearRect(-marginX, -marginY, w + marginX * 2, h + marginY * 2);
+        smoke = smoke.filter(s => (s.age += dt) < s.life);
+        smoke.forEach(s => {
+            const k = s.age / s.life, slow = 1 - k * 0.7, r = s.size * (1 + k * 2.4);
+            s.x += s.vx * slow * dt; s.y += s.vy * slow * dt;
+            hctx.globalAlpha = 0.36 * Math.min(1, s.age * 9) * (1 - k) * (1 - k);
+            hctx.drawImage(puff, s.x - r, s.y - r, r * 2, r * 2);
+        });
+        hctx.globalAlpha = 1;
+        hctx.save(); hctx.translate(x, y); hctx.rotate(angle); hctx.scale(scale, scale);
+        drawHorse(hctx, phase);
+        hctx.restore();
+        horseTrack.style.transform = contentCard.style.transform; // przechyla się razem z kartą
+        requestAnimationFrame(runHorse);
+    }
+    measure();
+    new ResizeObserver(measure).observe(contentCard);
+    window.addEventListener('resize', measure);
+    requestAnimationFrame((now) => { last = now; runHorse(now); });
+}
+
 // --- RIPPLE ---
 document.addEventListener('click', (e) => {
     const ripple = document.createElement('div'); ripple.className = 'click-ripple';
