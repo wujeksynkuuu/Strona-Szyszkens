@@ -200,6 +200,85 @@ if (canvas) {
     (function animateParticles() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animateParticles); })();
 }
 
+// --- NEON PŁYNĄCY PO KRAWĘDZI KARTY ---
+const neonTrack = document.getElementById('neonTrack');
+if (neonTrack && contentCard) {
+    const LAP_SECONDS = 9;     // czas jednego okrążenia
+    const LIGHT_LENGTH = 0.3;  // długość światła jako część obwodu
+    const nctx = neonTrack.getContext('2d');
+    const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 0, h = 0, radius = 0, perimeter = 1, marginX = 0, marginY = 0, scale = 1, progress = 0.2, last = 0;
+
+    // Miękka poświata, narysowana raz i potem tylko powielana
+    const glow = document.createElement('canvas'); glow.width = glow.height = 64;
+    const gctx = glow.getContext('2d'), soft = gctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    soft.addColorStop(0, 'rgba(255,255,255,0.8)'); soft.addColorStop(0.2, 'rgba(255,255,255,0.36)'); soft.addColorStop(0.5, 'rgba(255,255,255,0.1)'); soft.addColorStop(1, 'rgba(255,255,255,0)');
+    gctx.fillStyle = soft; gctx.fillRect(0, 0, 64, 64);
+
+    function measure() {
+        w = contentCard.offsetWidth; h = contentCard.offsetHeight;
+        radius = parseFloat(getComputedStyle(contentCard).borderTopLeftRadius) || 0;
+        perimeter = 2 * (w + h) - 8 * radius + 2 * Math.PI * radius;
+        scale = window.innerWidth <= 768 ? 0.75 : 1;
+        // Warstwa nie może wystawać poza ekran, bo na telefonie pojawiłoby się przewijanie
+        const top = contentCard.parentElement.getBoundingClientRect().top + contentCard.offsetTop;
+        marginX = Math.floor(Math.max(0, Math.min(50, (window.innerWidth - w) / 2))); marginY = Math.floor(Math.max(0, Math.min(50, top)));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2), cw = w + marginX * 2, ch = h + marginY * 2;
+        neonTrack.width = Math.round(cw * dpr); neonTrack.height = Math.round(ch * dpr);
+        neonTrack.style.width = cw + 'px'; neonTrack.style.height = ch + 'px';
+        neonTrack.style.left = contentCard.offsetLeft - marginX + 'px'; neonTrack.style.top = contentCard.offsetTop - marginY + 'px';
+        nctx.setTransform(dpr, 0, 0, dpr, marginX * dpr, marginY * dpr);
+        drawNeon();
+    }
+    // Punkt na obwodzie karty, zgodnie z ruchem wskazówek zegara od lewego górnego rogu
+    function pointAt(d) {
+        d = ((d % perimeter) + perimeter) % perimeter;
+        const arc = Math.PI * radius / 2, sides = [w - 2 * radius, h - 2 * radius, w - 2 * radius, h - 2 * radius];
+        const starts = [[radius, 0], [w, radius], [w - radius, h], [0, h - radius]];
+        const centers = [[w - radius, radius], [w - radius, h - radius], [radius, h - radius], [radius, radius]];
+        for (let i = 0; i < 4; i++) {
+            const a = i * Math.PI / 2;
+            if (d <= sides[i]) return [starts[i][0] + Math.cos(a) * d, starts[i][1] + Math.sin(a) * d];
+            d -= sides[i];
+            if (d <= arc) { const b = a - Math.PI / 2 + d / radius; return [centers[i][0] + Math.cos(b) * radius, centers[i][1] + Math.sin(b) * radius]; }
+            d -= arc;
+        }
+        return [radius, 0];
+    }
+    // Jedno światło: jasna rurka z poświatą, z przodu mocna, z tyłu gaśnie
+    function drawLight(head) {
+        const step = 5, count = Math.ceil(perimeter * LIGHT_LENGTH / step), r = 34 * scale;
+        let from = pointAt(head * perimeter);
+        nctx.strokeStyle = '#fff'; nctx.lineCap = 'butt';
+        nctx.globalCompositeOperation = 'lighter'; // odcinki łączą się bez widocznych kropek
+        for (let i = 0; i < count; i++) {
+            const k = i / count, power = Math.min(1, k * 14) * Math.pow(1 - k, 1.4);
+            const to = pointAt(head * perimeter - (i + 1) * step);
+            nctx.globalAlpha = power * 0.13;
+            nctx.drawImage(glow, from[0] - r, from[1] - r, r * 2, r * 2);
+            nctx.globalAlpha = power; nctx.lineWidth = (1 + 1.6 * power) * scale;
+            nctx.beginPath(); nctx.moveTo(from[0], from[1]); nctx.lineTo(to[0], to[1]); nctx.stroke();
+            from = to;
+        }
+        nctx.globalAlpha = 1; nctx.globalCompositeOperation = 'source-over';
+    }
+    function drawNeon() {
+        nctx.clearRect(-marginX, -marginY, w + marginX * 2, h + marginY * 2);
+        drawLight(progress);
+        drawLight(progress + 0.5); // odbicie po przeciwnej stronie karty
+    }
+    function runNeon(now) {
+        progress = (progress + Math.max(0, Math.min((now - last) / 1000, 0.05)) / LAP_SECONDS) % 1; last = now;
+        drawNeon();
+        neonTrack.style.transform = contentCard.style.transform; // przechyla się razem z kartą
+        requestAnimationFrame(runNeon);
+    }
+    measure();
+    new ResizeObserver(measure).observe(contentCard);
+    window.addEventListener('resize', measure);
+    if (!isStill) requestAnimationFrame((now) => { last = now; runNeon(now); });
+}
+
 // --- RIPPLE ---
 document.addEventListener('click', (e) => {
     const ripple = document.createElement('div'); ripple.className = 'click-ripple';
